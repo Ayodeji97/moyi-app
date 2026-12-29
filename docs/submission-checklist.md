@@ -39,7 +39,8 @@ Ordered by how early they bite (upload, then review, then the production step).
 
 ### Both stores
 
-- [ ] **B1. A live privacy policy at `https://getmoyi.app/privacy`.**
+- [x] **B1. A live privacy policy at `https://getmoyi.app/privacy`.** **Live 2026-12-29:** returns
+  `200`. Still wrong: `GET /meta/legal` reports every document `"unpublished"` (backend gap).
   Who: Owner (text and site). Status: **Live**, missing. The URL returns `404`, and
   `GET https://api.getmoyi.app/api/v1/meta/legal` reports Terms, Privacy and the
   data-processing summary as `"version": "unpublished"`.
@@ -51,11 +52,16 @@ Ordered by how early they bite (upload, then review, then the production step).
   Rekognition**, which moderates photos (**Docs**). Tracked in issue #96.
   Links: [App Review 5.1.1](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage),
   [Play User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311).
-- [ ] **B2. Live Terms at `https://getmoyi.app/terms`** (and `/data-processing`, which
+- [x] **B2. Live Terms at `https://getmoyi.app/terms`** (**Live 2026-12-29:** `/terms` and
+  `/data-processing` both return `200`) (and `/data-processing`, which
   `/meta/legal` names). Who: Owner. Status: **Live**, `/terms` returns `404`. Sign-up asks
   people to agree to them ("I am 18 or over, and I agree to the terms below", **Code**), so a
   reviewer who taps the link sees a dead page.
-- [ ] **B3. A demo bond for the reviewers.** Who: Owner (creates the accounts on
+- [x] **B3. A demo bond for the reviewers.** **Done 2026-12-29 on production:** two verified
+  accounts (Amara and Tobi, plus-addresses of the owner's mailbox) in one `ACTIVE` FRIENDS bond,
+  anchor time zone `America/Los_Angeles`, with 29 December revealed. The credentials are kept on
+  the owner's Mac (`~/.moyi/review-accounts.env`) and go only into App Store Connect and Play
+  Console, never into this public repository. Original note: Who: Owner (creates the accounts on
   production), Claude PR (can write the review-notes text, section 5.4). Status:
   **Unknown**, none exists that this repo knows of (issue #96 lists it, **Docs**).
   Moyi cannot be tested alone: a reviewer who signs up sees an empty bond waiting for an
@@ -94,13 +100,16 @@ Ordered by how early they bite (upload, then review, then the production step).
   Links: [Describing use of required reason API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api),
   [Third-party SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/),
   [Kotlin: privacy manifest for iOS apps](https://kotlinlang.org/docs/apple-privacy-manifest.html).
-- [ ] **B5. iPad: support it properly, or drop it.** Who: Owner decides, Claude PR does
+- [x] **B5. iPad: support it properly, or drop it.** **Done in PR chore/iphone-only-launch-prep:**
+  owner ruling 2026-12-29, iPhone only for 1.0 (`TARGETED_DEVICE_FAMILY = 1`); iPads run it in
+  iPhone mode and no iPad screenshots are asked for. Who: Owner decides, Claude PR does
   either. Status: **Code**, `TARGETED_DEVICE_FAMILY = "1,2"` in `iosApp.xcodeproj`, so the
   app is offered on iPad. Apple then requires iPad 13" screenshots and reviews the app on an
   iPad; no screen has been checked at iPad sizes (**Unknown**). Either set the family to `1`
   (iPhone only, which is what the design covers) or add an iPad pass and screenshots.
   Link: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications).
-- [ ] **B6. EU trader status (Digital Services Act).** Who: Owner. Status: **Unknown**. The
+- [ ] **B6. EU trader status (Digital Services Act).** Owner ruling 2026-12-29: **not a
+  trader** (free, no purchases); declared in App Store Connect › Business by the owner. Who: Owner. Status: **Unknown**. The
   owner is in Portugal and the app will be on EU storefronts; App Store Connect refuses EU
   distribution until the account declares whether it is a trader. A trader's address,
   phone and email are shown on the listing. This ties to doc 20 §1 "Decide the controller
@@ -108,7 +117,7 @@ Ordered by how early they bite (upload, then review, then the production step).
 
 ### Google Play
 
-- [ ] **B7. A web page for account deletion.** Who: Owner (site), Backend if the page should
+- [x] **B7. A web page for account deletion.** **Live 2026-12-29:** `/delete-account` returns `200`. Who: Owner (site), Backend if the page should
   start the deletion itself. Status: **Live**, none: `https://getmoyi.app/delete-account`
   returns `404`, and nothing else on the site offers it. Play requires a web link, entered
   in the Data safety form, where someone who has uninstalled the app can ask for their
@@ -155,7 +164,7 @@ Ordered by how early they bite (upload, then review, then the production step).
 | ✓ | Item | Who | Status | Link |
 |---|---|---|---|---|
 | [ ] | **User-generated content and safety** (Apple 1.2; Play UGC policy). Required: filter objectionable content, report, block, published contact. Report an entry and report the other member: **Code** (`ReportViewModel`, `reportEntry`, `reportMember`). Block and leave: **Code** (`blockBond`, "Block and leave"). Contact: in-app support (`sendSupportMessage`, **Code**), plus the support URL (row below). Filter: photos are moderated by AWS Rekognition on the backend (**Docs**, FR-101 / doc 26); **text and voice are not filtered** (**Docs**, doc 26 scopes moderation to images). Moyi's case: a bond is two consenting adults who invited each other, with nothing public. Say so in the review notes (5.4) rather than wait for a rejection to ask | Owner (review notes), Claude PR (draft) | Partly **Code** | [1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content), [Play UGC](https://support.google.com/googleplay/android-developer/answer/9876937) |
-| [ ] | **Support URL and contact email** shown on both listings | Owner | **Live**: `https://getmoyi.app/support` is `404` | [Apple app information](https://developer.apple.com/help/app-store-connect/reference/app-information) |
+| [x] | **Support URL and contact email** shown on both listings | Owner | **Live 2026-12-29**: `https://getmoyi.app/support` returns `200` | [Apple app information](https://developer.apple.com/help/app-store-connect/reference/app-information) |
 | [ ] | **Production backend is on `30f5873` or later** (the commit the contract was synced to), and its rate limits do not lock out reviewers signing in from Apple's or Google's networks (ADR-0023) | Backend | **Unknown** (`/actuator/info` needs auth). Noted in `docs/backend-contract-gaps.md` | `docs/backend-contract-gaps.md` |
 | [ ] | **Production Firebase (`moyi-prod`) and push on store builds.** Release builds refuse the development project. Check that TestFlight 1.0 (4) actually receives a push; if it was built without `moyi-prod`, push is inert in it | Owner | **Unknown**; open in `docs/release-checklist.md` §1 | `docs/release-checklist.md` |
 | [ ] | **Links open the app**: the live AASA lists no paths (`"components": []`) and no `webcredentials`; `assetlinks.json` needs the Play signing SHA-256 after the first Play upload. Not a rejection reason (links fall back to the browser), but invite links are the way a second person arrives | Owner (site) | **Docs** (gaps rows 34 and 43); AASA and assetlinks return `200` (**Live**) | moyi-backend#157, issue #96 |
@@ -197,9 +206,9 @@ In Play Console › App content (Policy), then the store listing, then the track
 | [ ] | **Target audience and content**: 18 and over only. Keeps Moyi out of the Families policy | Owner | **Code** (18+ gate) | [Target audience](https://support.google.com/googleplay/android-developer/answer/9867159) |
 | [ ] | **Data safety form.** Proposed: collected, not shared (processors acting for Moyi are not "sharing"), encrypted in transit (HTTPS; Release has no cleartext, **Code**), deletion can be requested (in app, and B7's URL). Types: Personal info (Name, Email address, User IDs); Photos and videos (Photos); Audio (Voice or sound recordings); Messages (Other in-app messages: entries and reactions) or App activity (Other user-generated content), owner picks; Device or other IDs (FCM token); App info and performance only if the app version counts (as in the Apple row) | Owner | **Unknown** | [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469) |
 | [ ] | **Account deletion URL** in the Data safety form | Owner | Blocker B7 | |
-| [ ] | **Other declarations**: News app no; Government app no; Financial features none; Health none; Advertising ID: no (app does not use it). Check the merged manifest has no `AD_ID` permission from a library | Owner; Claude PR for the manifest check | **Unknown** (merged manifest not built for this file) | [Advertising ID](https://support.google.com/googleplay/android-developer/answer/6048248) |
-| [ ] | **Permissions**: `POST_NOTIFICATIONS` (asked from the reminder screen, shown once over Today at the first arrival, then from a note on Today from the next day; owner rulings 2026-11-15, #112), `RECORD_AUDIO` (asked at the tap on "Record a voice note"), `INTERNET`, `ACCESS_NETWORK_STATE`. **No** `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` / `CAMERA`: photos come from the Photo Picker (`PickVisualMedia`) and the system camera app via `FileProvider` (**Code**, `AndroidManifest.xml`, `PhotoPicker.android.kt`), so the Photo and Video Permissions declaration does not apply. Microphone needs no separate declaration, only the Data safety audio row. Confirm the **merged** release manifest adds nothing (a library can) | Claude PR (merged-manifest check) | **Code** for the source manifest | [Photo and video permissions](https://support.google.com/googleplay/android-developer/answer/14115180) |
-| [ ] | **16 KB page sizes**: apps targeting Android 15+ must ship native libraries aligned for 16 KB pages. Moyi bundles SQLCipher's native library (`sqlcipher-android 4.20.0`). Check in Play Console › App bundle explorer, or `zipalign -c -P 16` on the release APK | Claude PR | **Unknown** | [Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes) |
+| [ ] | **Other declarations**: News app no; Government app no; Financial features none; Health none; Advertising ID: no (app does not use it). The merged release manifest has no `AD_ID` permission (**checked 2026-12-29**) | Owner | Manifest **Code** | [Advertising ID](https://support.google.com/googleplay/android-developer/answer/6048248) |
+| [x] | **Permissions** (**checked 2026-12-29** on the merged release manifest of `Moyi-1.0-1.aab`: adds only `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` from WorkManager, with no `foregroundServiceType`, so no foreground-service declaration; and FCM's `c2dm.RECEIVE`; no `AD_ID`, camera or media permission): `POST_NOTIFICATIONS` (asked from the reminder screen, shown once over Today at the first arrival, then from a note on Today from the next day; owner rulings 2026-11-15, #112), `RECORD_AUDIO` (asked at the tap on "Record a voice note"), `INTERNET`, `ACCESS_NETWORK_STATE`. **No** `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` / `CAMERA`: photos come from the Photo Picker (`PickVisualMedia`) and the system camera app via `FileProvider` (**Code**, `AndroidManifest.xml`, `PhotoPicker.android.kt`), so the Photo and Video Permissions declaration does not apply. Microphone needs no separate declaration, only the Data safety audio row. Confirm the **merged** release manifest adds nothing (a library can) | Claude PR (merged-manifest check) | **Code** for the source manifest | [Photo and video permissions](https://support.google.com/googleplay/android-developer/answer/14115180) |
+| [x] | **16 KB page sizes** (**checked 2026-12-29**: every arm64-v8a and x86_64 library in `Moyi-1.0-1.aab`, SQLCipher included, has 16384-byte LOAD alignment): apps targeting Android 15+ must ship native libraries aligned for 16 KB pages. Moyi bundles SQLCipher's native library (`sqlcipher-android 4.20.0`). Check in Play Console › App bundle explorer, or `zipalign -c -P 16` on the release APK | Claude PR | **Unknown** | [Support 16 KB page sizes](https://developer.android.com/guide/practices/page-sizes) |
 | [ ] | **Play App Signing SHA-256 into `assetlinks.json`** after the first upload | Owner (site) | **Docs** (moyi-backend#157) | |
 | [ ] | **Store listing**: title, short description, full description, app icon 512 × 512, **feature graphic 1024 × 500** (required), phone screenshots, category, contact email, privacy URL | Owner approves | **DRAFT** (section 5) | [Store listing assets](https://support.google.com/googleplay/android-developer/answer/9866151) |
 | [ ] | **Developer contact details** shown publicly (email always; address for a monetised or organisation account) | Owner | **Unknown** | |
